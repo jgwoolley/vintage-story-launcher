@@ -30,6 +30,11 @@ Choose the version that best fits your system:
 ### 🍎 macOS
 * **Disk Image (.dmg):** Open the DMG and drag the VS Launcher to your Applications folder.
 * Guide for downloading from unknown source: https://support.apple.com/en-eg/guide/mac-help/mh40616/mac
+* The app carries its own Java (`VSLauncher.app/Contents/runtime`); no Java install is needed, and an installed Java is
+  never used. If it does not open, start it from Terminal to see the error:
+    ```bash
+    /Applications/VSLauncher.app/Contents/MacOS/VSLauncher
+    ```
 
 ### ☕ Cross-Platform
 * **Fat JAR (.jar):** For users who already have **Java 17+** installed. Run via terminal:

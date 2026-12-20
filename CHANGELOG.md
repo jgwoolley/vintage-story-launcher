@@ -2,6 +2,17 @@
 
 All notable changes since 1.0.0. Versions follow `pom.xml`.
 
+## Unreleased
+
+### Packaging
+- macOS: the DMG's app now bundles a Java 21 runtime (built with `jlink`, keeping `bin/java`) instead of jpackage's
+  default Java 17 one, and CI checks the packaged app before making the DMG (architecture, the bundled
+  `java -version`, and the app's own launcher running `search --help`).
+- Download page (`index.html`), macOS: recommends the Apple Silicon or Intel DMG when the browser can confirm which
+  (Chrome/Edge report it, others via the WebGL GPU name), otherwise offers both with how to check in About This Mac.
+  Mac visitors also get the steps to open the unsigned app (Privacy & Security, Open Anyway, or `xattr`). macOS files in
+  the list are labelled Apple Silicon / Intel, and the macOS `.jar` as needing Java 17+.
+
 ## 1.2.1
 
 ### Fixes
