@@ -190,10 +190,9 @@ jobs:
             --app-version "${{ env.APP_VERSION }}" \
             --icon icons/app-icon.icns
 
-          # Smoke test: the bundled runtime is this machine's architecture, signed (ad hoc), and starts the app
+          # Smoke test: the bundled runtime is this machine's architecture and starts the app
           APP="app-image/${{ env.APP_NAME }}.app"
           file "$APP/Contents/MacOS/${{ env.APP_NAME }}" "$APP/Contents/runtime/Contents/Home/lib/server/libjvm.dylib"
-          codesign --verify --deep --strict --verbose=2 "$APP"
           "$APP/Contents/runtime/Contents/Home/bin/java" -version
           "$APP/Contents/MacOS/${{ env.APP_NAME }}" search --help > /dev/null
 

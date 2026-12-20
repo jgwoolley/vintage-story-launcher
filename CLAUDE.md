@@ -10,7 +10,7 @@ behaviour and `CHANGELOG.md` for history; `RESEARCH.md` holds findings and ideas
   (`openjdk-<n>-jmods`); the script checks for them. Version comes from `pom.xml`.
 - `mvn javafx:run` is not configured; run the JAR (`java -jar target/...jar`) or the installed app.
 - CI (`.github/workflows/build.yml`) builds installers for Windows/Linux/macOS on `v*` tags. macOS bundles a `jlink`ed
-  JDK 21 runtime (with `bin/java`) and smoke-tests the app image (`codesign --verify`, `MacOS/VSLauncher search --help`).
+  JDK 21 runtime (with `bin/java`) and smoke-tests the app image (`MacOS/VSLauncher search --help`).
 - This dev container is headless. Test non-GUI logic with small throwaway `main` classes against `target/classes`
   (get the classpath with `mvn dependency:build-classpath`). GUI pieces can run under `xvfb-run -a java
   -Dprism.order=sw -cp <out>:target/classes:<classpath> Main` (GTK 3 is installed; put JavaFX on the classpath, not

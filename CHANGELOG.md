@@ -6,7 +6,7 @@ All notable changes since 1.0.0. Versions follow `pom.xml`.
 
 ### Packaging
 - macOS: the DMG's app now bundles a Java 21 runtime (built with `jlink`, keeping `bin/java`) instead of jpackage's
-  default Java 17 one, and CI checks the packaged app before making the DMG (architecture, code signature, the bundled
+  default Java 17 one, and CI checks the packaged app before making the DMG (architecture, the bundled
   `java -version`, and the app's own launcher running `search --help`).
 
 ## 1.2.1
