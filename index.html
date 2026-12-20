@@ -120,6 +120,14 @@
         .mac-note ol, .mac-note ul { margin: 4px 0 0; padding-left: 20px; }
         .mac-note code { background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; font-size: 0.8rem; }
         .mac-note a { color: white; }
+        .copyable { display: flex; width: fit-content; max-width: 100%; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer; }
+        .copyable code { user-select: all; }
+        .copy-btn {
+            visibility: hidden; border: 1px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.3); color: white;
+            border-radius: 4px; padding: 1px 8px; font-size: 0.75rem; font-family: inherit; cursor: pointer;
+        }
+        .copyable:hover .copy-btn, .copyable:focus-within .copy-btn, .copy-btn.copied { visibility: visible; }
+        @media (hover: none) { .copy-btn { visibility: visible; } }
 
         /* --- CAROUSEL --- */
         .carousel-wrapper {
@@ -325,10 +333,31 @@
                     <li>Open VSLauncher once. When macOS refuses, click <em>Done</em> (or <em>OK</em>).</li>
                     <li>Go to <em>System Settings &rarr; Privacy &amp; Security</em>, scroll down and click <em>Open Anyway</em> next to VSLauncher, then confirm.</li>
                 </ol>
-                Or in Terminal: <code>xattr -dr com.apple.quarantine /Applications/VSLauncher.app</code>.
+                Or in Terminal:
+                <span class="copyable" title="Click to copy" onclick="copyText(this)">
+                    <code>xattr -dr com.apple.quarantine /Applications/VSLauncher.app</code>
+                    <button type="button" class="copy-btn"><i class="fas fa-copy"></i> Copy</button>
+                </span>
                 The app carries its own Java, so no Java install is needed.
                 <a href="https://support.apple.com/guide/mac-help/mh40616/mac" target="_blank">Apple's guide</a>
             </div>`;
+
+        // Copies the <code> inside the clicked .copyable; the button says "Copied!" for a moment
+        async function copyText(el) {
+            const text = el.querySelector('code').innerText.trim();
+            const btn = el.querySelector('.copy-btn');
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (e) {
+                // Older browsers / non-HTTPS: copy through a hidden textarea
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+            }
+            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy"></i> Copy'; btn.classList.remove('copied'); }, 1500);
+        }
 
         function downloadButton(asset, label) {
             return `<a href="${asset.browser_download_url}" class="btn"><i class="fas fa-rocket"></i> ${label || 'Download ' + asset.name}</a>`;
