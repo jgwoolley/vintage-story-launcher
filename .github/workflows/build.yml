@@ -158,19 +158,50 @@ jobs:
           tar -czf "output/${{ env.APP_NAME }}-${{ matrix.artifact-type }}-Portable.tar.gz" -C output/portable ${{ env.APP_NAME }}
 
       # --- MACOS ---
+      # The app bundles its own Java (it never uses a system Java). It is built explicitly with jlink from a
+      # JDK 21 (the jar still targets 17) so the runtime keeps bin/java, then checked before the DMG is made.
+      - name: Set up JDK 21 for the macOS runtime
+        if: startsWith(matrix.os, 'macos') && startsWith(github.ref, 'refs/tags/v')
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          architecture: ${{ matrix.arch }}
+
       - name: Package MacOS
         if: startsWith(matrix.os, 'macos') && startsWith(github.ref, 'refs/tags/v')
         run: |
+          set -euo pipefail
+          "$JAVA_HOME/bin/jlink" \
+            --module-path "$JAVA_HOME/jmods" \
+            --add-modules ALL-MODULE-PATH \
+            --strip-debug --no-header-files --no-man-pages \
+            --output runtime
+
           jpackage --input package-in \
-            --dest output/ \
+            --dest app-image/ \
             --name "${{ env.APP_NAME }}" \
             --main-jar ${{ env.JAR_NAME }} \
             --main-class com.yelloowstone.vslauncher.Launcher \
-            --type dmg \
+            --runtime-image runtime \
+            --type app-image \
             --mac-package-identifier "com.yelloowstone.vslauncher" \
             --mac-package-name "${{ env.APP_NAME }}" \
             --app-version "${{ env.APP_VERSION }}" \
-            --icon icons/app-icon.icns 
+            --icon icons/app-icon.icns
+
+          # Smoke test: the bundled runtime is this machine's architecture, signed (ad hoc), and starts the app
+          APP="app-image/${{ env.APP_NAME }}.app"
+          file "$APP/Contents/MacOS/${{ env.APP_NAME }}" "$APP/Contents/runtime/Contents/Home/lib/server/libjvm.dylib"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          "$APP/Contents/runtime/Contents/Home/bin/java" -version
+          "$APP/Contents/MacOS/${{ env.APP_NAME }}" search --help > /dev/null
+
+          jpackage --app-image "$APP" \
+            --dest output/ \
+            --name "${{ env.APP_NAME }}" \
+            --app-version "${{ env.APP_VERSION }}" \
+            --type dmg
 
           mv output/*.dmg output/${{ env.APP_NAME }}-${{ matrix.artifact-type }}.dmg
 
